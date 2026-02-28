@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nebula Chat - Premium Okul Sohbeti</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;700&family=Roboto:wght@400;700&family=Dancing+Script:wght@700&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-container">
+          <img src="images/logo.png" alt="Okul Sohbet Logo" id="app-logo">
+        </div>
+        <h1>Okul Sohbet</h1>
+      </div>
+
+      <nav class="rooms-nav">
+        <div class="nav-label">ODALAR</div>
+        <button class="room-btn active" data-room="genel">
+          <span class="icon">💬</span> Genel
+        </button>
+        <button class="room-btn" data-room="oyun">
+          <span class="icon">🎮</span> Oyun
+        </button>
+        <button class="room-btn" data-room="muzik">
+          <span class="icon">🎵</span> Müzik
+        </button>
+        <button class="room-btn" data-room="spor">
+          <span class="icon">⚽</span> Spor
+        </button>
+        <div class="nav-divider"></div>
+        <button id="open-game" class="game-launch-btn">
+          <span class="icon">🎯</span> Block Blast Oyna
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="online-users-section">
+        <div class="nav-label">ÇEVRİMİÇİ (<span id="online-count">0</span>)</div>
+        <ul id="users" class="users-scroll"></ul>
+      </div>
+
+      <div class="user-profile-card">
+        <div class="avatar-wrapper">
+          <div id="my-avatar" class="user-avatar-main">🐕</div>
+          <div class="status-dot online"></div>
+        </div>
+        <div class="user-info">
+          <div id="my-username" class="name">Yükleniyor...</div>
+          <div id="my-bio" class="bio">Nebula Chat kullanıcısı</div>
+        </div>
+        <div class="user-actions">
+          <button id="admin-btn" class="icon-btn admin" style="display: none;" title="Admin Paneli">👑</button>
+          <button id="settings-btn" class="icon-btn" title="Ayarlar">⚙️</button>
+          <button id="logout-btn" class="icon-btn logout" title="Çıkış Yap">🚪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-info">
+          <h2 id="current-room-name">💬 Genel Sohbet</h2>
+          <div id="typing-indicator" class="typing-indicator"></div>
+        </div>
+        <div class="header-actions">
+          <button id="clear-chat" class="icon-btn" style="display: none;" title="Mesajları Temizle">🗑️</button>
+        </div>
+      </header>
+
+      <div id="chat-box" class="chat-scroll">
+        <!-- Messages injected by JS -->
+      </div>
+
+      <footer class="chat-footer">
+        <div class="input-panel">
+          <button id="emoji-btn" class="footer-btn">😀</button>
+          <div class="textarea-wrapper">
+            <textarea id="message" placeholder="Mesajını buraya yaz..." rows="1"></textarea>
+          </div>
+          <button id="send-btn" class="send-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="emoji-picker" id="emoji-picker">
+          <!-- Emojis injected via script or hardcoded -->
+          <span class="emoji" data-emoji="😀">😀</span>
+          <span class="emoji" data-emoji="😂">😂</span>
+          <span class="emoji" data-emoji="😍">😍</span>
+          <span class="emoji" data-emoji="🔥">🔥</span>
+          <span class="emoji" data-emoji="💯">💯</span>
+          <span class="emoji" data-emoji="🚀">🚀</span>
+          <span class="emoji" data-emoji="🎮">🎮</span>
+          <span class="emoji" data-emoji="❤️">❤️</span>
+          <span class="emoji" data-emoji="👍">👍</span>
+          <span class="emoji" data-emoji="😎">😎</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2>Profil Ayarları</h2>
+        <button class="close-modal" id="close-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="avatar-custom-section">
+          <div class="current-avatar-preview">
+            <img id="settings-avatar-img" src="" alt="">
+            <div id="settings-avatar-emoji" class="emoji-avatar">🐕</div>
+          </div>
+          <div class="avatar-grid">
+            <!-- Dicebear avatars or emojis -->
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Max"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max"></div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Luna"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Luna"></div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Charlie"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Charlie"></div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Bella"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bella"></div>
+            <div class="avatar-option" data-emoji="🐕">🐕</div>
+            <div class="avatar-option" data-emoji="🐱">🐱</div>
+            <div class="avatar-option" data-emoji="🐼">🐼</div>
+            <div class="avatar-option" data-emoji="🦄">🦄</div>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Biyografi</label>
+          <input type="text" id="bio-input" placeholder="Kendinden bahset..." maxlength="50">
+        </div>
+
+        <div class="customization-grid">
+          <div class="input-group">
+            <label>İsim Rengi</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="name-color-input" class="color-picker-input" value="#22d3ee">
+              <span id="color-hex">#22d3ee</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Mesaj Yazı Tipi</label>
+            <select id="font-family-input" class="font-select">
+              <option value="Outfit">Outfit (Varsayılan)</option>
+              <option value="'Inter', sans-serif">Inter</option>
+              <option value="'Roboto', sans-serif">Roboto</option>
+              <option value="'Dancing Script', cursive">El Yazısı</option>
+              <option value="'Press Start 2P', cursive">Retro</option>
+              <option value="'Courier New', monospace">Monospace</option>
+            </select>
+          </div>
+        </div>
+        <button id="save-settings" class="btn-primary">Değişiklikleri Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-overlay" id="admin-modal">
+    <div class="modal-content glass admin-panel">
+      <div class="modal-header">
+        <h2>👑 Nebula Denetim Masası</h2>
+        <button class="close-modal" id="close-admin">✕</button>
+      </div>
+      <div class="admin-layout">
+        <nav class="admin-nav">
+          <button class="admin-tab active" data-tab="users">Kullanıcı Listesi</button>
+          <button class="admin-tab" data-tab="create">Yeni Kullanıcı</button>
+          <button class="admin-tab" data-tab="logs">Sistem Günlüğü</button>
+        </nav>
+        <div class="admin-viewport">
+          <!-- User List Tab -->
+          <div class="admin-tab-content active" id="tab-users">
+            <div class="search-bar">
+              <input type="text" id="admin-search" placeholder="İsim ile ara...">
+            </div>
+            <div id="admin-user-list" class="admin-scroll"></div>
+
+            <div id="selected-user-controls" class="selection-tools" style="display:none;">
+              <div class="selected-header">Seçilen: <span id="target-display">Mailler</span></div>
+              <input type="hidden" id="target-user">
+              <div class="tool-grid">
+                <button id="btn-admin" class="tool-btn admin">👑 Admin Yetkisi</button>
+                <button id="btn-remove-admin" class="tool-btn">❌ Yetkiyi Al</button>
+                <button id="btn-ban" class="tool-btn ban">🚫 Yasakla</button>
+                <button id="btn-unban" class="tool-btn">🟢 Yasak Kaldır</button>
+                <button id="btn-mute" class="tool-btn">🔇 Sustur (5dk)</button>
+                <button id="btn-unmute" class="tool-btn">🔊 Konuştur</button>
+                <button id="btn-kick" class="tool-btn">👟 Odadan At</button>
+                <button id="btn-delete-user" class="tool-btn danger">🗑️ Hesabı Sil</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Create User Tab -->
+          <div class="admin-tab-content" id="tab-create">
+            <div class="creation-form">
+              <h3>Hesap Oluştur</h3>
+              <div class="input-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="new-user-name" placeholder="En az 3 karakter">
+              </div>
+              <div class="input-group">
+                <label>Şifre</label>
+                <input type="password" id="new-user-password" placeholder="En az 4 karakter">
+              </div>
+              <button id="btn-create-user" class="btn-primary">Kullanıcıyı Kaydet</button>
+              <div id="create-user-msg" class="form-feedback"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Whisper & Profiles -->
+  <div class="whisper-toast" id="whisper-toast"></div>
+  <!-- Game Modal -->
+  <div class="modal-overlay" id="game-modal">
+    <div class="modal-content glass game-window">
+      <div class="modal-header">
+        <h2>🎮 Block Blast</h2>
+        <button class="close-modal" id="close-game">✕</button>
+      </div>
+      <div class="game-container">
+        <iframe id="game-frame" src=""></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="user-profile-modal">
+    <div class="modal-content glass profile-view">
+      <button class="close-modal" id="close-user-profile">✕</button>
+      <div class="profile-main">
+        <div class="profile-header">
+          <img id="profile-avatar" src="" alt="" class="p-avatar">
+          <div id="profile-emoji" class="p-emoji"></div>
+        </div>
+        <h2 id="profile-username"></h2>
+        <p id="profile-bio"></p>
+        <div id="profile-status" class="status-badge"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

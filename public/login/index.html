@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Okul Sohbet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo">
+                    <span class="logo-icon">💬</span>
+                </div>
+                <h1>Okul Sohbet</h1>
+                <p class="subtitle">Hoşgeldiniz</p>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="message" class="alert-box"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="login-form">
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="username">Kullanıcı Adı</label>
+                    <div class="input-wrapper">
+                        <i class="icon">👤</i>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            placeholder="Kullanıcı adınızı girin" 
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password">Şifre</label>
+                    <div class="input-wrapper">
+                        <i class="icon">🔒</i>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Şifrenizi girin" 
+                            required 
+                            minlength="8"
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <span class="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                    <small class="password-hint">En az 8 karakter</small>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Beni hatırla</label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-login" id="submitBtn">
+                    <span class="btn-text">Giriş Yap</span>
+                    <span class="btn-loader" style="display: none;">⏳</span>
+                </button>
+            </form>
+
+            <!-- Footer Info -->
+            <div class="login-footer">
+                <p>İlk defa mı buradaysın?</p>
+                <small>Admin tarafından hesap oluşturulması gerekiyor.</small>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
