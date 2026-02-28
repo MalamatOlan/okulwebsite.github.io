@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebula Breakout Infinity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --accent: #22d3ee;
+            --danger: #f43f5e;
+            --warning: #fbbf24;
+            --success: #4ade80;
+            --bg: #03040b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-around;
+            padding-bottom: 15px;
+            z-index: 10;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 16px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        canvas {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            flex: 1;
+            width: 100%;
+            touch-action: none;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 10, 26, 0.98);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+            padding: 20px;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 18px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .leaderboard {
+            width: 100%;
+            max-width: 300px;
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 15px;
+        }
+
+        .leaderboard h3 {
+            font-size: 1rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 5px;
+            text-align: center;
+        }
+
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .lb-row span:last-child {
+            color: var(--warning);
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="game-container">
+        <div class="hud">
+            <div class="stat-card">
+                <div class="stat-label">SKOR</div>
+                <div id="score" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">CAN</div>
+                <div id="lives" class="stat-value" style="color: var(--danger)">3</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">SEVİYE</div>
+                <div id="level" class="stat-value" style="color: var(--warning)">1</div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="start-overlay" class="overlay show">
+            <h1>NEBULA BREAKOUT</h1>
+            <p style="color: #94a3b8; margin-bottom: 25px; font-weight: 500;">Blokları temizle, ismini zirveye yazdır!
+                🚀</p>
+            <button class="btn" onclick="game.start()">MACERAYI BAŞLAT</button>
+            <div class="leaderboard">
+                <h3>🏆 EN İYİ OYUNCULAR</h3>
+                <div id="lb-start"></div>
+            </div>
+        </div>
+
+        <div id="game-over-overlay" class="overlay">
+            <h1 style="color: var(--danger);">OYUN BİTTİ</h1>
+            <p style="color: #94a3b8; margin-bottom: 5px;">Toplam Skorun</p>
+            <div class="stat-value" id="final-score"
+                style="font-size: 3.5rem; margin-bottom: 20px; color: var(--accent);">0</div>
+            <button class="btn" onclick="game.start()">YENİDEN DENE</button>
+            <div class="leaderboard">
+                <h3>📊 SIRALAMA</h3>
+                <div id="lb-end"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        class BreakoutGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.score = 0;
+                this.level = 1;
+                this.lives = 3;
+                this.active = false;
+
+                // Get current username
+                const params = new URLSearchParams(window.location.search);
+                this.currentUser = params.get('user') || localStorage.getItem('CHAT_USER') || 'Misafir';
+
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.initControls();
+                this.loadLeaderboard();
+            }
+
+            resize() {
+                const container = document.getElementById('game-container');
+                this.canvas.width = container.clientWidth - 30;
+                this.canvas.height = container.clientHeight - 120;
+                this.w = this.canvas.width;
+                this.h = this.canvas.height;
+                if (this.active) this.initLevel(true);
+            }
+
+            initControls() {
+                const handleMove = (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                    if (clientX !== undefined) {
+                        const relX = clientX - rect.left;
+                        this.paddle.x = Math.max(0, Math.min(this.w - this.paddle.w, relX - this.paddle.w / 2));
+                    }
+                };
+                window.addEventListener('mousemove', handleMove);
+                window.addEventListener('touchmove', handleMove, { passive: false });
+            }
+
+            loadLeaderboard() {
+                const entries = JSON.parse(localStorage.getItem('breakout_scores_v2') || '[]');
+                const html = entries.length ? entries.map((entry, i) => `
+                    <div class="lb-row">
+                        <span>${i + 1}. ${entry.name}</span>
+                        <span>${entry.score}</span>
+                    </div>`).join('') : '<div style="text-align:center; color:#94a3b8; font-size:0.8rem;">Henüz rekor yok</div>';
+                document.getElementById('lb-start').innerHTML = html;
+                document.getElementById('lb-end').innerHTML = html;
+            }
+
+            saveScore(newScore) {
+                let entries = JSON.parse(localStorage.getItem('breakout_scores_v2') || '[]');
+                entries.push({ name: this.currentUser, score: newScore });
+                entries.sort((a, b) => b.score - a.score);
+                entries = entries.slice(0, 5);
+                localStorage.setItem('breakout_scores_v2', JSON.stringify(entries));
+                this.loadLeaderboard();
+            }
+
+            initLevel(isResize = false) {
+                const cols = 10, rows = 6;
+                const padding = this.w * 0.01;
+                const offsetTop = 50;
+                const sidePadding = this.w * 0.05;
+                const brickW = (this.w - (sidePadding * 2) - (cols - 1) * padding) / cols;
+                const brickH = Math.max(16, this.h * 0.04);
+
+                if (!isResize) {
+                    this.bricks = [];
+                    for (let c = 0; c < cols; c++) {
+                        for (let r = 0; r < rows; r++) {
+                            this.bricks.push({ c, r, hp: 1, color: `hsl(${220 + r * 15}, 70%, 55%)` });
+                        }
+                    }
+                }
+                this.bricks.forEach(b => { b.x = b.c * (brickW + padding) + sidePadding; b.y = b.r * (brickH + padding) + offsetTop; b.w = brickW; b.h = brickH; });
+            }
+
+            start() {
+                this.score = 0; this.level = 1; this.lives = 3; this.active = true;
+                this.ballSpeed = 3.5; // Daha yavaş ve dengeli başlangıç hızı
+                this.resetBall();
+                this.paddle = { x: this.w / 2 - 60, w: Math.max(90, this.w * 0.16), h: 14 };
+                this.particles = [];
+                this.initLevel();
+                document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+                this.updateHooks();
+                this.loop();
+            }
+
+            updateHooks() {
+                document.getElementById('score').innerText = this.score;
+                document.getElementById('lives').innerText = this.lives;
+                document.getElementById('level').innerText = this.level;
+            }
+
+            loop() {
+                if (!this.active) return;
+                this.update();
+                this.draw();
+                requestAnimationFrame(() => this.loop());
+            }
+
+            update() {
+                this.balls.forEach((ball, idx) => {
+                    ball.x += ball.dx; ball.y += ball.dy;
+                    if (ball.x < ball.r || ball.x > this.w - ball.r) ball.dx *= -1;
+                    if (ball.y < ball.r) ball.dy *= -1;
+
+                    if (ball.y + ball.r > this.h - 22 && ball.x > this.paddle.x && ball.x < this.paddle.x + this.paddle.w) {
+                        const hitPercent = (ball.x - (this.paddle.x + this.paddle.w / 2)) / (this.paddle.w / 2);
+                        ball.dx = hitPercent * (this.ballSpeed + 1);
+                        ball.dy = -Math.abs(ball.dy);
+                        ball.y = this.h - 22 - ball.r;
+                    }
+
+                    this.bricks.forEach(b => {
+                        if (b.hp <= 0) return;
+                        let cx = Math.max(b.x, Math.min(ball.x, b.x + b.w));
+                        let cy = Math.max(b.y, Math.min(ball.y, b.y + b.h));
+                        let distSq = Math.pow(ball.x - cx, 2) + Math.pow(ball.y - cy, 2);
+                        if (distSq < ball.r * ball.r) {
+                            if (Math.abs(ball.x - cx) > Math.abs(ball.y - cy)) ball.dx *= -1; else ball.dy *= -1;
+                            b.hp--; this.score += 10; this.createExplosion(cx, cy, b.color);
+                            this.updateHooks();
+                            if (this.bricks.every(br => br.hp <= 0)) this.nextLevel();
+                        }
+                    });
+
+                    if (ball.y > this.h + 20) {
+                        this.balls.splice(idx, 1);
+                        if (this.balls.length === 0) {
+                            this.lives--; this.updateHooks();
+                            if (this.lives <= 0) this.gameOver(); else this.resetBall();
+                        }
+                    }
+                });
+
+                this.particles.forEach((p, i) => { p.x += p.dx; p.y += p.dy; p.alpha -= 0.02; if (p.alpha <= 0) this.particles.splice(i, 1); });
+            }
+
+            resetBall() {
+                const s = this.ballSpeed + (this.level * 0.3); // Seviye hızı azaltıldı
+                this.balls = [{ x: this.w / 2, y: this.h * 0.75, dx: s, dy: -s, r: Math.max(7, this.w * 0.012) }];
+            }
+
+            createExplosion(x, y, color) {
+                for (let i = 0; i < 6; i++) this.particles.push({ x, y, dx: (Math.random() - 0.5) * 8, dy: (Math.random() - 0.5) * 8, alpha: 1, color });
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.w, this.h);
+                this.bricks.forEach(b => { if (b.hp <= 0) return; this.ctx.fillStyle = b.color; this.ctx.beginPath(); this.ctx.roundRect(b.x, b.y, b.w, b.h, 5); this.ctx.fill(); });
+                this.balls.forEach(ball => { this.ctx.fillStyle = '#fff'; this.ctx.shadowBlur = 10; this.ctx.shadowColor = '#fff'; this.ctx.beginPath(); this.ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); this.ctx.fill(); this.ctx.shadowBlur = 0; });
+                this.ctx.fillStyle = 'var(--primary)'; this.ctx.beginPath(); this.ctx.roundRect(this.paddle.x, this.h - 22, this.paddle.w, this.paddle.h, 8); this.ctx.fill();
+                this.particles.forEach(p => { this.ctx.globalAlpha = p.alpha; this.ctx.fillStyle = p.color; this.ctx.beginPath(); this.ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); this.ctx.fill(); });
+                this.ctx.globalAlpha = 1;
+            }
+
+            nextLevel() {
+                this.level++; this.initLevel(); this.resetBall(); this.updateHooks();
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            }
+
+            gameOver() {
+                this.active = false;
+                this.saveScore(this.score);
+                document.getElementById('final-score').innerText = this.score;
+                document.getElementById('game-over-overlay').classList.add('show');
+            }
+        }
+        const game = new BreakoutGame();
+    </script>
+</body>
+
+</html>

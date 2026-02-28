@@ -20,6 +20,31 @@
   box-sizing: border-box;
 }
 
+.notification-banner {
+  background: rgba(99, 102, 241, 0.15);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--accent);
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: fadeInDown 0.4s ease-out;
+  z-index: 5;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 body {
   background: var(--bg-dark);
   background-image:
@@ -1044,4 +1069,131 @@ input[type="password"] {
 .form-feedback.error {
   background: rgba(239, 68, 68, 0.2);
   color: #f87171;
+}
+
+/* --- Mobile Responsiveness --- */
+.mobile-menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 10px;
+  z-index: 1001;
+  width: 44px;
+}
+
+.mobile-menu-toggle span {
+  width: 25px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-toggle {
+    display: flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -280px;
+    height: 100vh;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
+    background: var(--sidebar-bg);
+    /* Use solid color if needed, but sidebar-bg is okay */
+    backdrop-filter: blur(20px);
+    width: 260px;
+  }
+
+  .sidebar.active {
+    left: 0;
+  }
+
+  /* Overlay when sidebar is open */
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 9;
+    display: none;
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+  }
+
+  .chat-header {
+    padding: 0 1rem;
+    height: 70px;
+  }
+
+  .header-info h2 {
+    font-size: 1.1rem;
+  }
+
+  .chat-scroll {
+    padding: 1rem;
+  }
+
+  .message {
+    max-width: 85%;
+  }
+
+  .chat-footer {
+    padding: 1rem;
+  }
+
+  .input-panel {
+    gap: 0.3rem;
+  }
+
+  /* Modal responsiveness */
+  .modal-content.glass {
+    padding: 1.5rem;
+    width: 92%;
+    border-radius: 18px;
+  }
+
+  .customization-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .game-window {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  .game-container {
+    height: calc(100vh - 60px);
+  }
+
+  /* Animating hamburger to X */
+  #mobile-toggle.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  #mobile-toggle.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  #mobile-toggle.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+/* Ensure images/logo is not too big on small screens */
+@media (max-width: 480px) {
+  .logo-container {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand h1 {
+    font-size: 1.1rem;
+  }
 }

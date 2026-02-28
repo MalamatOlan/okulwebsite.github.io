@@ -255,6 +255,9 @@ app.post("/profile", (req, res) => {
     if (color) users[username].color = color;
     if (bgColor) users[username].bgColor = bgColor;
     if (font) users[username].font = font;
+    if (req.body.grade) users[username].grade = req.body.grade;
+    if (req.body.instagram) users[username].instagram = req.body.instagram;
+    if (req.body.hobby) users[username].hobby = req.body.hobby;
     saveUsers(users);
     res.json({ success: true, user: users[username] });
   } else {
@@ -274,7 +277,10 @@ app.get("/user/:username", (req, res) => {
       isAdmin: user.isAdmin || false,
       isMuted: user.isMuted || false,
       mutedUntil: user.mutedUntil || null,
-      isBanned: user.isBanned || false
+      isBanned: user.isBanned || false,
+      grade: user.grade || "",
+      instagram: user.instagram || "",
+      hobby: user.hobby || ""
     });
   } else {
     res.status(404).json({ error: "Kullanıcı bulunamadı" });
@@ -491,6 +497,10 @@ io.on("connection", (socket) => {
 
     socketRooms[socket.id] = currentRoom;
     socket.join(currentRoom);
+    // Join a normalized lowercase room for invites/whispers
+    if (currentUser) {
+      socket.join(currentUser.toLowerCase().trim());
+    }
 
     if (!usersOnline.includes(currentUser)) {
       usersOnline.push(currentUser);
@@ -522,11 +532,18 @@ io.on("connection", (socket) => {
   });
 
   socket.on("typing", () => {
-    socket.to(currentRoom).emit("typing", usersOnline);
+    if (!typingUsers[currentRoom]) typingUsers[currentRoom] = [];
+    if (!typingUsers[currentRoom].includes(currentUser)) {
+      typingUsers[currentRoom].push(currentUser);
+    }
+    socket.to(currentRoom).emit("typing", typingUsers[currentRoom]);
   });
 
   socket.on("stop typing", () => {
-    socket.to(currentRoom).emit("typing", usersOnline);
+    if (typingUsers[currentRoom]) {
+      typingUsers[currentRoom] = typingUsers[currentRoom].filter(u => u !== currentUser);
+      socket.to(currentRoom).emit("typing", typingUsers[currentRoom]);
+    }
   });
 
   socket.on("chat message", (data) => {
@@ -579,6 +596,10 @@ io.on("connection", (socket) => {
   socket.on("logout", () => {
     if (currentUser) {
       usersOnline = usersOnline.filter(u => u !== currentUser);
+      if (typingUsers[currentRoom]) {
+        typingUsers[currentRoom] = typingUsers[currentRoom].filter(u => u !== currentUser);
+        io.to(currentRoom).emit("typing", typingUsers[currentRoom]);
+      }
       io.emit("user list", usersOnline);
       io.to(currentRoom).emit("system message", `${currentUser} çıkış yaptı`);
     }
@@ -587,6 +608,21 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     if (currentUser) {
       usersOnline = usersOnline.filter(u => u !== currentUser);
+      if (typingUsers[currentRoom]) {
+        typingUsers[currentRoom] = typingUsers[currentRoom].filter(u => u !== currentUser);
+        io.to(currentRoom).emit("typing", typingUsers[currentRoom]);
+      }
+
+      // Clear XOX if player leaves
+      if (xoxGames[currentRoom]) {
+        const game = xoxGames[currentRoom];
+        if (game.players['X'] === currentUser || game.players['O'] === currentUser) {
+          game.active = false;
+          io.to(currentRoom).emit("xox state", game);
+        }
+        game.spectators = game.spectators.filter(s => s !== currentUser);
+      }
+
       io.emit("user list", usersOnline);
       io.to(currentRoom).emit("system message", `${currentUser} çıkış yaptı`);
     }
@@ -720,6 +756,7 @@ app.post("/api/admin/delete-message", verifyAdmin, (req, res) => {
   }
 
   logAdmin("DELETE_MESSAGE", { room, messageId });
+  io.to(room).emit("message deleted", { room, messageId });
   res.json({ success: true });
 });
 
@@ -826,6 +863,10 @@ app.get("/game", (req, res) => {
 
 app.get("/admin", (req, res) => {
   res.sendFile(__dirname + "/public/admin/index.html");
+});
+
+app.get("/game/xox", (req, res) => {
+  res.sendFile(__dirname + "/public/game/xox.html");
 });
 
 const PORT = process.env.PORT || 3001;

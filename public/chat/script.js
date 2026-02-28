@@ -4,11 +4,11 @@ const usersList = document.getElementById("users");
 const messageInput = document.getElementById("message");
 let currentUser = "";
 let currentRoom = "genel";
-let userAvatar = "🐕";
+let userAvatar = "👤";
 function getAdminToken() { return localStorage.getItem("ADMIN_TOKEN") || "DEV_ADMIN_TOKEN"; }
 
 const params = new URLSearchParams(window.location.search);
-currentUser = params.get("user");
+currentUser = params.get("user") ? params.get("user").trim() : "";
 
 if (!currentUser) {
   alert("Lütfen giriş yapın!");
@@ -31,6 +31,7 @@ if (!currentUser) {
     const div = document.createElement("div");
     const isOwn = data.user === currentUser;
     div.className = `message ${isOwn ? 'own-message' : ''}`;
+    div.setAttribute("data-id", data.id);
 
     const time = data.timestamp ? new Date(data.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : new Date().toLocaleTimeString();
 
@@ -50,6 +51,14 @@ if (!currentUser) {
     chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
   }
+
+  socket.on("message deleted", (data) => {
+    const msgDiv = document.querySelector(`.message[data-id="${data.messageId}"]`);
+    if (msgDiv) {
+      msgDiv.style.opacity = "0";
+      setTimeout(() => msgDiv.remove(), 300);
+    }
+  });
 
   async function sendMessage() {
     const text = messageInput.value.trim();
@@ -91,6 +100,22 @@ if (!currentUser) {
     indicator.textContent = typing.length > 0 ? `${typing.join(", ")} yazıyor...` : "";
   });
 
+  socket.on("system message", (data) => {
+    const banner = document.getElementById("system-notification-banner");
+    const text = data.text || data.msg || data;
+
+    // If it's a game invite, we still might want it to pop up but lets keep it in the banner
+    banner.innerHTML = `🔔 <strong>${data.user || 'SİSTEM'}</strong>: ${text}`;
+    banner.style.display = "block";
+    banner.style.color = data.color || "var(--accent)";
+
+    // Auto-hide banner after 4 seconds
+    if (window.bannerTimeout) clearTimeout(window.bannerTimeout);
+    window.bannerTimeout = setTimeout(() => {
+      banner.style.display = "none";
+    }, 4000);
+  });
+
   // --- Room Navigation ---
   document.querySelectorAll(".room-btn").forEach(btn => {
     btn.onclick = () => {
@@ -125,7 +150,21 @@ if (!currentUser) {
   document.getElementById("logout-btn").onclick = () => { socket.emit("logout"); window.location.href = "/"; };
   document.getElementById("open-game").onclick = () => {
     const frame = document.getElementById("game-frame");
-    frame.src = "/game?user=" + currentUser;
+    document.querySelector(".game-window .modal-header h2").innerHTML = "🎮 Block Blast";
+    frame.src = "/game/index.html?user=" + currentUser;
+    toggleModal("game-modal", true);
+  };
+  document.getElementById("open-breakout").onclick = () => {
+    const frame = document.getElementById("game-frame");
+    document.querySelector(".game-window .modal-header h2").innerHTML = "🎾 Nebula Breakout";
+    frame.src = "/game/breakout.html?user=" + currentUser;
+    toggleModal("game-modal", true);
+  };
+
+  // NEW: XOX Game Event
+  window.openXOX = () => {
+    const frame = document.getElementById("game-frame");
+    frame.src = "/game/xox?user=" + currentUser;
     toggleModal("game-modal", true);
   };
 
@@ -141,7 +180,7 @@ if (!currentUser) {
       const data = await res.json();
       if (!data.username) return;
 
-      userAvatar = data.avatar || "🐕";
+      userAvatar = data.avatar || "👤";
       document.getElementById("my-username").textContent = data.username;
       document.getElementById("my-bio").textContent = data.bio || "Nebula kullanıcısı";
 
@@ -154,19 +193,6 @@ if (!currentUser) {
 
       if (data.isAdmin) document.getElementById("admin-btn").style.display = "block";
       document.getElementById("bio-input").value = data.bio || "";
-
-      // Load custom styles into settings
-      const colorInput = document.getElementById("name-color-input");
-      if (colorInput && data.color) {
-        colorInput.value = data.color;
-        document.getElementById("color-hex").textContent = data.color;
-      }
-
-      const fontInput = document.getElementById("font-family-input");
-      if (fontInput && data.font) {
-        fontInput.value = data.font;
-      }
-
       updateSettingsPreview();
     } catch (err) { console.error(err); }
   }
@@ -189,15 +215,8 @@ if (!currentUser) {
       updateSettingsPreview();
     };
   });
-
-  document.getElementById("name-color-input").oninput = (e) => {
-    document.getElementById("color-hex").textContent = e.target.value;
-  };
-
   document.getElementById("save-settings").onclick = async () => {
     const bio = document.getElementById("bio-input").value;
-    const color = document.getElementById("name-color-input").value;
-    const font = document.getElementById("font-family-input").value;
 
     const res = await fetch("/profile", {
       method: "POST",
@@ -205,9 +224,7 @@ if (!currentUser) {
       body: JSON.stringify({
         username: currentUser,
         avatar: userAvatar,
-        bio,
-        color,
-        font
+        bio
       })
     });
     if ((await res.json()).success) {
@@ -317,7 +334,23 @@ if (!currentUser) {
     const res = await fetch(`/user/${username}`);
     const data = await res.json();
     document.getElementById("profile-username").textContent = data.username;
-    document.getElementById("profile-bio").textContent = data.bio || "Nebula kullanıcısı";
+    document.getElementById("profile-bio").textContent = data.bio || "Sessiz bir kullanıcı...";
+
+    const extraInfo = document.getElementById("profile-extra-info");
+    extraInfo.innerHTML = `
+      ${data.grade ? `<span>🎓 ${data.grade}</span>` : ''}
+      ${data.hobby ? `<span style="margin-left: 10px;">🎸 ${data.hobby}</span>` : ''}
+    `;
+
+    const insta = document.getElementById("profile-instagram");
+    if (data.instagram) {
+      insta.textContent = `📸 @${data.instagram.replace('@', '')}`;
+      insta.onclick = () => window.open(`https://instagram.com/${data.instagram.replace('@', '')}`, '_blank');
+      insta.style.display = "block";
+    } else {
+      insta.style.display = "none";
+    }
+
     const avatarImg = document.getElementById("profile-avatar");
     const avatarEmoji = document.getElementById("profile-emoji");
 
@@ -362,4 +395,32 @@ if (!currentUser) {
       messageInput.dispatchEvent(inputEvent);
     };
   });
+
+  // --- Mobile Menu Toggle ---
+  const mobileToggle = document.getElementById("mobile-toggle");
+  const sidebar = document.querySelector(".sidebar");
+  const sidebarOverlay = document.getElementById("sidebar-overlay");
+
+  function toggleSidebar() {
+    mobileToggle.classList.toggle("active");
+    sidebar.classList.toggle("active");
+    sidebarOverlay.classList.toggle("active");
+  }
+
+  mobileToggle.onclick = (e) => {
+    e.stopPropagation();
+    toggleSidebar();
+  };
+
+  sidebarOverlay.onclick = toggleSidebar;
+
+  // Close sidebar when clicking a room button on mobile
+  document.querySelectorAll(".room-btn, .game-launch-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        toggleSidebar();
+      }
+    });
+  });
 }
+

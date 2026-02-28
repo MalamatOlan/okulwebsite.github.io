@@ -13,6 +13,7 @@
 
 <body>
   <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
       <div class="brand">
@@ -40,6 +41,10 @@
         <button id="open-game" class="game-launch-btn">
           <span class="icon">🎯</span> Block Blast Oyna
         </button>
+        <button id="open-breakout" class="game-launch-btn"
+          style="background: var(--secondary-gradient); margin-top: 5px;">
+          <span class="icon">🎾</span> Breakout Oyna
+        </button>
       </nav>
 
       <div class="sidebar-spacer"></div>
@@ -51,7 +56,7 @@
 
       <div class="user-profile-card">
         <div class="avatar-wrapper">
-          <div id="my-avatar" class="user-avatar-main">🐕</div>
+          <div id="my-avatar" class="user-avatar-main">👤</div>
           <div class="status-dot online"></div>
         </div>
         <div class="user-info">
@@ -69,6 +74,11 @@
     <!-- Main Chat Area -->
     <main class="chat-main">
       <header class="chat-header">
+        <div class="mobile-menu-toggle" id="mobile-toggle">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
         <div class="header-info">
           <h2 id="current-room-name">💬 Genel Sohbet</h2>
           <div id="typing-indicator" class="typing-indicator"></div>
@@ -77,6 +87,8 @@
           <button id="clear-chat" class="icon-btn" style="display: none;" title="Mesajları Temizle">🗑️</button>
         </div>
       </header>
+
+      <div id="system-notification-banner" class="notification-banner" style="display: none;"></div>
 
       <div id="chat-box" class="chat-scroll">
         <!-- Messages injected by JS -->
@@ -96,7 +108,6 @@
         </div>
 
         <div class="emoji-picker" id="emoji-picker">
-          <!-- Emojis injected via script or hardcoded -->
           <span class="emoji" data-emoji="😀">😀</span>
           <span class="emoji" data-emoji="😂">😂</span>
           <span class="emoji" data-emoji="😍">😍</span>
@@ -107,6 +118,16 @@
           <span class="emoji" data-emoji="❤️">❤️</span>
           <span class="emoji" data-emoji="👍">👍</span>
           <span class="emoji" data-emoji="😎">😎</span>
+          <span class="emoji" data-emoji="💎">💎</span>
+          <span class="emoji" data-emoji="🌟">🌟</span>
+          <span class="emoji" data-emoji="🤖">🤖</span>
+          <span class="emoji" data-emoji="🐱">🐱</span>
+          <span class="emoji" data-emoji="🎉">🎉</span>
+          <span class="emoji" data-emoji="🌈">🌈</span>
+          <span class="emoji" data-emoji="👑">👑</span>
+          <span class="emoji" data-emoji="⚡">⚡</span>
+          <span class="emoji" data-emoji="👻">👻</span>
+          <span class="emoji" data-emoji="🎁">🎁</span>
         </div>
       </footer>
     </main>
@@ -123,7 +144,7 @@
         <div class="avatar-custom-section">
           <div class="current-avatar-preview">
             <img id="settings-avatar-img" src="" alt="">
-            <div id="settings-avatar-emoji" class="emoji-avatar">🐕</div>
+            <div id="settings-avatar-emoji" class="emoji-avatar">👤</div>
           </div>
           <div class="avatar-grid">
             <!-- Dicebear avatars or emojis -->
@@ -135,10 +156,15 @@
                 src="https://api.dicebear.com/7.x/avataaars/svg?seed=Charlie"></div>
             <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Bella"><img
                 src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bella"></div>
-            <div class="avatar-option" data-emoji="🐕">🐕</div>
-            <div class="avatar-option" data-emoji="🐱">🐱</div>
-            <div class="avatar-option" data-emoji="🐼">🐼</div>
-            <div class="avatar-option" data-emoji="🦄">🦄</div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Jack"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Jack"></div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Lily"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lily"></div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver"></div>
+            <div class="avatar-option" data-img="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophie"><img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophie"></div>
+            <div class="avatar-option" data-emoji="👤">👤</div>
           </div>
         </div>
         <div class="input-group">
@@ -146,26 +172,6 @@
           <input type="text" id="bio-input" placeholder="Kendinden bahset..." maxlength="50">
         </div>
 
-        <div class="customization-grid">
-          <div class="input-group">
-            <label>İsim Rengi</label>
-            <div class="color-input-wrapper">
-              <input type="color" id="name-color-input" class="color-picker-input" value="#22d3ee">
-              <span id="color-hex">#22d3ee</span>
-            </div>
-          </div>
-          <div class="input-group">
-            <label>Mesaj Yazı Tipi</label>
-            <select id="font-family-input" class="font-select">
-              <option value="Outfit">Outfit (Varsayılan)</option>
-              <option value="'Inter', sans-serif">Inter</option>
-              <option value="'Roboto', sans-serif">Roboto</option>
-              <option value="'Dancing Script', cursive">El Yazısı</option>
-              <option value="'Press Start 2P', cursive">Retro</option>
-              <option value="'Courier New', monospace">Monospace</option>
-            </select>
-          </div>
-        </div>
         <button id="save-settings" class="btn-primary">Değişiklikleri Kaydet</button>
       </div>
     </div>
@@ -253,7 +259,10 @@
           <div id="profile-emoji" class="p-emoji"></div>
         </div>
         <h2 id="profile-username"></h2>
+        <div id="profile-extra-info" style="margin: 10px 0; font-size: 0.9rem; color: var(--accent);"></div>
         <p id="profile-bio"></p>
+        <div id="profile-instagram"
+          style="margin-top: 10px; font-size: 0.8rem; color: #e1306c; font-weight: bold; cursor: pointer;"></div>
         <div id="profile-status" class="status-badge"></div>
       </div>
     </div>
