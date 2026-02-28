@@ -240,7 +240,8 @@ body {
     border-bottom: 2px solid #ddd;
 }
 
-.users-table th, .users-table td {
+.users-table th,
+.users-table td {
     padding: 12px;
     text-align: left;
     border-bottom: 1px solid #ddd;
@@ -416,7 +417,8 @@ body {
     margin-top: 15px;
 }
 
-.btn-primary, .btn-secondary {
+.btn-primary,
+.btn-secondary {
     flex: 1;
     padding: 10px;
     border: none;
@@ -525,7 +527,8 @@ body {
     font-size: 14px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
     width: 100%;
     padding: 12px;
     border: 2px solid #ddd;
@@ -533,9 +536,11 @@ body {
     font-size: 14px;
     transition: all 0.3s ease;
     font-family: inherit;
+    background: white;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
     outline: none;
     border-color: #667eea;
     background: white;
@@ -584,6 +589,7 @@ body {
         opacity: 0;
         transform: translateY(-10px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -636,7 +642,8 @@ body {
         font-size: 12px;
     }
 
-    .users-table th, .users-table td {
+    .users-table th,
+    .users-table td {
         padding: 8px;
     }
 

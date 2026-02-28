@@ -570,8 +570,8 @@ io.on("connection", (socket) => {
       id: Date.now() + Math.random().toString(36).substring(2, 9),
       user: currentUser,
       text: data.text,
-      avatar: data.avatar || "🐕",
-      color: data.color || "#0ff",
+      avatar: userData.avatar || "🐕",
+      color: userData.color || "#0ff",
       userStyle: data.userStyle || {},
       room: currentRoom,
       timestamp: Date.now()
@@ -788,12 +788,20 @@ app.post("/api/admin/add-user", verifyAdmin, async (req, res) => {
   }
 
   try {
+    const { username, password, gender } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Set color based on gender
+    let userColor = "#0ff"; // Default cyan
+    if (gender === "erkek") userColor = "#3498db"; // Blue
+    if (gender === "kız") userColor = "#e91e63"; // Pink
+
     users[username] = {
       password: hashedPassword,
       avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
       bio: "Yeni kullanıcı",
-      color: "#0ff",
+      color: userColor,
+      gender: gender || "belirtilmemiş",
       bgColor: "#0a0a0a",
       font: "Segoe UI",
       isAdmin: false,

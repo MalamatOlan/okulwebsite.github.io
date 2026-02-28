@@ -226,6 +226,7 @@ addUserForm.addEventListener('submit', async (e) => {
     const username = document.getElementById('newUsername').value.trim();
     const password = document.getElementById('newPassword').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
+    const gender = document.getElementById('newGender').value;
     const messageBox = document.getElementById('addUserMessage');
 
     // Validation
@@ -251,7 +252,7 @@ addUserForm.addEventListener('submit', async (e) => {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${adminToken}`
             },
-            body: JSON.stringify({ username, password })
+            body: JSON.stringify({ username, password, gender })
         });
 
         const data = await response.json();

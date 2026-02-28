@@ -37,7 +37,7 @@ if (!currentUser) {
 
     // Apply user voice/style
     const userStyle = data.userStyle || {};
-    const nameColor = userStyle.color || (isOwn ? 'var(--accent)' : 'var(--text-main)');
+    const nameColor = data.color || userStyle.color || (isOwn ? 'var(--accent)' : 'var(--text-main)');
     const messageFont = userStyle.font || 'inherit';
 
     div.innerHTML = `
@@ -299,6 +299,7 @@ if (!currentUser) {
   document.getElementById("btn-create-user").onclick = async () => {
     const newUsername = document.getElementById("new-user-name").value.trim();
     const newPassword = document.getElementById("new-user-password").value.trim();
+    const gender = document.getElementById("new-user-gender").value;
     const msgDiv = document.getElementById("create-user-msg");
 
     if (!newUsername || !newPassword) {
@@ -307,10 +308,10 @@ if (!currentUser) {
       return;
     }
 
-    const res = await fetch("/admin/create-user", {
+    const res = await fetch("/api/admin/add-user", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Admin-Token": getAdminToken() },
-      body: JSON.stringify({ adminUsername: currentUser, newUsername, newPassword })
+      body: JSON.stringify({ adminUsername: currentUser, newUsername, newPassword, gender })
     });
     const data = await res.json();
 

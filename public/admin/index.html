@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Paneli</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <div class="admin-container">
         <!-- Login Section -->
@@ -85,15 +87,26 @@
                 <form id="addUserForm" class="add-user-form">
                     <div class="form-group">
                         <label for="newUsername">Kullanıcı Adı:</label>
-                        <input type="text" id="newUsername" name="username" required placeholder="Kullanıcı adını girin">
+                        <input type="text" id="newUsername" name="username" required
+                            placeholder="Kullanıcı adını girin">
                     </div>
                     <div class="form-group">
                         <label for="newPassword">Şifre:</label>
-                        <input type="password" id="newPassword" name="password" required placeholder="Şifre (en az 8 karakter)" minlength="8">
+                        <input type="password" id="newPassword" name="password" required
+                            placeholder="Şifre (en az 8 karakter)" minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="newGender">Cinsiyet:</label>
+                        <select id="newGender" name="gender" required>
+                            <option value="erkek">Erkek (Mavi)</option>
+                            <option value="kız">Kız (Pembe)</option>
+                            <option value="diğer">Diğer / Belirtilmemiş</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="confirmPassword">Şifreyi Onayla:</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Şifreyi tekrar girin" minlength="8">
+                        <input type="password" id="confirmPassword" name="confirmPassword" required
+                            placeholder="Şifreyi tekrar girin" minlength="8">
                     </div>
                     <button type="submit" class="btn-primary">Kullanıcı Ekle</button>
                     <div id="addUserMessage" class="message-box"></div>
@@ -141,4 +154,5 @@
     <script src="/socket.io/socket.io.js"></script>
     <script src="script.js"></script>
 </body>
+
 </html>
