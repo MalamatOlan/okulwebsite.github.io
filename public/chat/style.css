@@ -1075,11 +1075,13 @@ input[type="password"] {
 .mobile-menu-toggle {
   display: none;
   flex-direction: column;
+  justify-content: center;
   gap: 5px;
   cursor: pointer;
   padding: 10px;
   z-index: 1001;
   width: 44px;
+  height: 44px;
 }
 
 .mobile-menu-toggle span {
@@ -1097,64 +1099,104 @@ input[type="password"] {
 
   .sidebar {
     position: fixed;
-    left: -280px;
+    left: -100%;
+    top: 0;
+    bottom: 0;
+    width: 80%;
+    max-width: 300px;
     height: 100vh;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
-    background: var(--sidebar-bg);
-    /* Use solid color if needed, but sidebar-bg is okay */
-    backdrop-filter: blur(20px);
-    width: 260px;
+    background: var(--glass-heavy);
+    backdrop-filter: blur(25px);
+    z-index: 1002;
+    padding: 2rem 1.5rem;
   }
 
   .sidebar.active {
     left: 0;
   }
 
-  /* Overlay when sidebar is open */
   .sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(4px);
-    z-index: 9;
+    z-index: 1001;
     display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
   }
 
   .sidebar-overlay.active {
     display: block;
+    opacity: 1;
   }
 
   .chat-header {
     padding: 0 1rem;
     height: 70px;
+    gap: 10px;
   }
 
   .header-info h2 {
-    font-size: 1.1rem;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .chat-scroll {
     padding: 1rem;
+    padding-bottom: 2rem;
   }
 
   .message {
-    max-width: 85%;
+    max-width: 90%;
+  }
+
+  .message-bubble {
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
   }
 
   .chat-footer {
-    padding: 1rem;
+    padding: 1rem 0.75rem;
   }
 
   .input-panel {
+    padding: 6px 10px;
     gap: 0.3rem;
+    border-radius: 15px;
+    margin-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+
+  textarea#message {
+    font-size: 0.95rem;
+    padding: 0.4rem;
+  }
+
+  .footer-btn {
+    padding: 0.3rem;
+    font-size: 1.2rem;
+  }
+
+  .send-btn {
+    width: 40px;
+    height: 40px;
   }
 
   /* Modal responsiveness */
   .modal-content.glass {
     padding: 1.5rem;
-    width: 92%;
-    border-radius: 18px;
+    width: 95%;
+    max-height: 85vh;
+    border-radius: 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.25rem;
   }
 
   .customization-grid {
@@ -1165,11 +1207,43 @@ input[type="password"] {
   .game-window {
     width: 100% !important;
     height: 100% !important;
+    max-height: 100vh !important;
     border-radius: 0 !important;
   }
 
   .game-container {
     height: calc(100vh - 60px);
+  }
+
+  /* Admin Panel Mobile */
+  .admin-layout {
+    flex-direction: column;
+    height: auto;
+    max-height: 70vh;
+  }
+
+  .admin-nav {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+    gap: 5px;
+  }
+
+  .admin-tab {
+    white-space: nowrap;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .admin-viewport {
+    padding: 1rem;
+  }
+
+  .tool-grid {
+    grid-template-columns: 1fr 1fr;
   }
 
   /* Animating hamburger to X */
@@ -1184,7 +1258,16 @@ input[type="password"] {
   #mobile-toggle.active span:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
   }
+
+  /* Emoji picker mobile */
+  .emoji-picker {
+    width: calc(100% - 2rem);
+    left: 1rem;
+    bottom: 85px;
+    grid-template-columns: repeat(6, 1fr);
+  }
 }
+
 
 /* Ensure images/logo is not too big on small screens */
 @media (max-width: 480px) {
